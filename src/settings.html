@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cài đặt ShopeeOps Desktop</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 18px 20px 22px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+        font-size: 13px;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #ff6633, #d73519);
+        color: #fff;
+        font-weight: 800;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .ver {
+        font-size: 11px;
+        color: #64748b;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+      }
+      .card-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #475569;
+        margin: 0 0 10px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+      }
+      .row + .row {
+        border-top: 1px solid #f1f5f9;
+      }
+      .row-label {
+        font-weight: 600;
+        color: #1e293b;
+        font-size: 12.5px;
+      }
+      .row-sub {
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 2px;
+      }
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 165px;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      select,
+      input[type="url"],
+      input[type="text"] {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        font-size: 12.5px;
+        color: #0f172a;
+        outline: none;
+      }
+      select:focus,
+      input:focus {
+        border-color: #ee4d2d;
+        box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.12);
+      }
+      input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+        accent-color: #ee4d2d;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .folder-bar {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .folder-path {
+        flex: 1;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11.5px;
+        background: #f8fafc;
+        color: #334155;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background 0.15s;
+      }
+      .btn-primary {
+        background: #ee4d2d;
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #d73d1f;
+      }
+      .btn-secondary {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+      }
+      .btn-secondary:hover {
+        background: #e2e8f0;
+      }
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .status {
+        font-size: 12px;
+        font-weight: 600;
+        color: #059669;
+        min-height: 16px;
+      }
+      .status.error {
+        color: #be123c;
+      }
+      .btn-group {
+        display: flex;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="brand">
+        <div class="logo">S</div>
+        <div>
+          <h1>Cài đặt ShopeeOps Desktop</h1>
+          <div id="versionText" class="ver">Đang tải...</div>
+        </div>
+      </div>
+      <button id="checkUpdateBtn" class="btn-secondary" type="button">Kiểm tra cập nhật</button>
+    </div>
+
+    <!-- 1. Silent Print -->
+    <div class="card">
+      <div class="card-title">1. Máy in &amp; In nhanh (Silent Print)</div>
+      <div class="row">
+        <div>
+          <div class="row-label">Bật in 1 chạm không hiện hộp thoại</div>
+          <div class="row-sub">Bấm Cmd/Ctrl + P sẽ đẩy thẳng ra máy in đã chọn bên dưới</div>
+        </div>
+        <input id="silentPrint" type="checkbox" />
+      </div>
+      <div class="field-grid">
+        <select id="defaultPrinter">
+          <option value="">Mặc định theo hệ điều hành</option>
+        </select>
+        <select id="printPageSize">
+          <option value="Default">Khổ giấy mặc định</option>
+          <option value="A4">Khổ A4 (210×297mm)</option>
+          <option value="A6">Khổ A6 (105×148mm)</option>
+          <option value="Thermal100x150">In nhiệt 100×150mm</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 2. Watch Folder -->
+    <div class="card">
+      <div class="card-title">2. Theo dõi thư mục ảnh phiếu (Watch Folder)</div>
+      <div class="row">
+        <div>
+          <div class="row-label">Tự động đọc OCR khi có ảnh mới trong thư mục</div>
+          <div class="row-sub">Thả file .jpg / .png / .webp vào thư mục → tự đổ vào phòng quét hiện tại</div>
+        </div>
+        <input id="watchFolderEnabled" type="checkbox" />
+      </div>
+      <div class="folder-bar">
+        <input
+          id="watchFolderPath"
+          class="folder-path"
+          type="text"
+          readonly
+          placeholder="Chưa chọn thư mục..."
+        />
+        <button id="pickFolderBtn" class="btn-secondary" type="button">Chọn thư mục</button>
+        <button id="openFolderBtn" class="btn-secondary" type="button">Mở</button>
+      </div>
+      <div class="row" style="margin-top: 6px">
+        <div>
+          <div class="row-label">Tự chuyển ảnh đã đọc vào thư mục con <code>da-xu-ly/</code></div>
+          <div class="row-sub">Giữ thư mục theo dõi luôn gọn sạch sau khi OCR thành công</div>
+        </div>
+        <input id="watchFolderMoveProcessed" type="checkbox" />
+      </div>
+    </div>
+
+    <!-- 3. Power, Tray & Notifications -->
+    <div class="card">
+      <div class="card-title">3. Vận hành kho &amp; Thông báo</div>
+      <div class="row">
+        <div>
+          <div class="row-label">Giữ màn hình luôn sáng (chống ngủ đông)</div>
+          <div class="row-sub">Tránh rớt kết nối phòng quét &amp; quay video khi đóng hàng cả ngày</div>
+        </div>
+        <input id="keepAwake" type="checkbox" />
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label">Thu gọn xuống khay hệ thống (Tray) khi bấm đóng X</div>
+          <div class="row-sub">Giữ phòng quét &amp; Watch Folder chạy ngầm; bấm icon Tray để mở lại</div>
+        </div>
+        <input id="minimizeToTray" type="checkbox" />
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label">Bật thông báo Desktop</div>
+          <div class="row-sub">Báo góc màn hình khi có đơn trùng, thiếu tồn kho hoặc phiếu mới từ ĐT/Thư mục</div>
+        </div>
+        <input id="enableNotifications" type="checkbox" />
+      </div>
+    </div>
+
+    <!-- 4. Server URL -->
+    <div class="card">
+      <div class="card-title">4. Địa chỉ máy chủ ShopeeOps</div>
+      <div class="folder-bar" style="margin-top: 0">
+        <input id="serverUrl" type="url" placeholder="https://kho.fstack.asia" />
+        <button id="resetUrlBtn" class="btn-secondary" type="button">Mặc định</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div id="statusText" class="status"></div>
+      <div class="btn-group">
+        <button id="closeBtn" class="btn-secondary" type="button">Đóng</button>
+        <button id="saveBtn" class="btn-primary" type="button">Lưu cài đặt</button>
+      </div>
+    </div>
+
+    <script>
+      const bridge = window.shopeeOpsDesktop;
+      const els = {
+        versionText: document.getElementById('versionText'),
+        silentPrint: document.getElementById('silentPrint'),
+        defaultPrinter: document.getElementById('defaultPrinter'),
+        printPageSize: document.getElementById('printPageSize'),
+        watchFolderEnabled: document.getElementById('watchFolderEnabled'),
+        watchFolderPath: document.getElementById('watchFolderPath'),
+        watchFolderMoveProcessed: document.getElementById('watchFolderMoveProcessed'),
+        keepAwake: document.getElementById('keepAwake'),
+        minimizeToTray: document.getElementById('minimizeToTray'),
+        enableNotifications: document.getElementById('enableNotifications'),
+        serverUrl: document.getElementById('serverUrl'),
+        statusText: document.getElementById('statusText'),
+      };
+
+      function showStatus(msg, isError = false) {
+        els.statusText.textContent = msg;
+        els.statusText.className = isError ? 'status error' : 'status';
+      }
+
+      async function init() {
+        const [version, cfg, printers] = await Promise.all([
+          bridge.getAppVersion(),
+          bridge.getConfig(),
+          bridge.getPrinters(),
+        ]);
+
+        els.versionText.textContent = `Phiên bản v${version} · ${bridge.platform === 'darwin' ? 'macOS' : 'Windows'}`;
+
+        // Populate printers
+        for (const p of printers || []) {
+          const opt = document.createElement('option');
+          opt.value = p.name;
+          opt.textContent = `${p.displayName || p.name}${p.isDefault ? ' (Mặc định)' : ''}`;
+          els.defaultPrinter.appendChild(opt);
+        }
+
+        els.silentPrint.checked = Boolean(cfg.silentPrint);
+        els.defaultPrinter.value = cfg.defaultPrinter || '';
+        els.printPageSize.value = cfg.printPageSize || 'Default';
+        els.watchFolderEnabled.checked = Boolean(cfg.watchFolderEnabled);
+        els.watchFolderPath.value = cfg.watchFolderPath || '';
+        els.watchFolderMoveProcessed.checked = Boolean(cfg.watchFolderMoveProcessed);
+        els.keepAwake.checked = cfg.keepAwake !== false;
+        els.minimizeToTray.checked = cfg.minimizeToTray !== false;
+        els.enableNotifications.checked = cfg.enableNotifications !== false;
+        els.serverUrl.value = cfg.serverUrl || 'https://kho.fstack.asia';
+      }
+
+      document.getElementById('pickFolderBtn').addEventListener('click', async () => {
+        const chosen = await bridge.pickWatchFolder();
+        if (chosen) {
+          els.watchFolderPath.value = chosen;
+          els.watchFolderEnabled.checked = true;
+        }
+      });
+
+      document.getElementById('openFolderBtn').addEventListener('click', () => {
+        bridge.openWatchFolder();
+      });
+
+      document.getElementById('resetUrlBtn').addEventListener('click', () => {
+        els.serverUrl.value = 'https://kho.fstack.asia';
+      });
+
+      document.getElementById('checkUpdateBtn').addEventListener('click', async () => {
+        showStatus('Đang kiểm tra bản mới...');
+        await bridge.checkForUpdates();
+        showStatus('');
+      });
+
+      document.getElementById('closeBtn').addEventListener('click', () => window.close());
+
+      document.getElementById('saveBtn').addEventListener('click', async () => {
+        const rawUrl = els.serverUrl.value.trim();
+        try {
+          const u = new URL(rawUrl);
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+            throw new Error('bad protocol');
+          }
+        } catch {
+          showStatus('URL máy chủ không hợp lệ!', true);
+          return;
+        }
+
+        await bridge.updateConfig({
+          silentPrint: els.silentPrint.checked,
+          defaultPrinter: els.defaultPrinter.value,
+          printPageSize: els.printPageSize.value,
+          watchFolderEnabled: els.watchFolderEnabled.checked,
+          watchFolderPath: els.watchFolderPath.value.trim(),
+          watchFolderMoveProcessed: els.watchFolderMoveProcessed.checked,
+          keepAwake: els.keepAwake.checked,
+          minimizeToTray: els.minimizeToTray.checked,
+          enableNotifications: els.enableNotifications.checked,
+          serverUrl: rawUrl.replace(/\/+$/, ''),
+        });
+        showStatus('Đã lưu cài đặt thành công!');
+        setTimeout(() => window.close(), 550);
+      });
+
+      init();
+    </script>
+  </body>
+</html>
