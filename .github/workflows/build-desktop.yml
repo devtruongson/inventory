@@ -77,3 +77,57 @@ jobs:
           path: |
             dist/*.exe
           if-no-files-found: error
+
+  publish-release:
+    needs: [build-macos, build-windows]
+    if: ${{ always() && (needs.build-macos.result == 'success' || needs.build-windows.result == 'success') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all built installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            VERSION=$(node -p "require('./package.json').version")
+            TAG="v${VERSION}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          ls -lh release-assets/
+
+      - name: Create or Update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ShopeeOps Desktop ${{ steps.meta.outputs.tag }}
+          draft: false
+          prerelease: false
+          make_latest: true
+          body: |
+            ## ShopeeOps Desktop (${{ steps.meta.outputs.tag }})
+
+            Ứng dụng Desktop nhúng trực tiếp **`https://kho.fstack.asia`**.
+
+            ### Chọn file tải phù hợp:
+            - **macOS (Chip Apple Silicon M1 / M2 / M3 / M4)**: `ShopeeOps-*-mac-arm64.dmg`
+            - **macOS (Chip Intel)**: `ShopeeOps-*-mac-x64.dmg`
+            - **Windows (Bộ cài đặt)**: `ShopeeOps-Setup-*-win-x64.exe`
+            - **Windows (Chạy ngay không cần cài)**: `ShopeeOps-Portable-*-win-x64.exe`
+
+            > **Lưu ý cho macOS** (lần đầu mở app nếu báo chưa xác minh nhà phát triển):
+            > Mở Terminal và chạy `xattr -cr /Applications/ShopeeOps.app` rồi mở lại ứng dụng.
+          files: |
+            release-assets/*.dmg
+            release-assets/*.zip
+            release-assets/*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
