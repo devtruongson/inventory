@@ -13,6 +13,8 @@ on:
           - macos
           - windows
   push:
+    branches:
+      - main
     tags:
       - 'desktop-v*'
       - 'v*'
