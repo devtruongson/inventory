@@ -1,0 +1,97 @@
+{
+  "name": "shopeeops-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShopeeOps Desktop App (macOS & Windows) embedding https://kho.fstack.asia",
+  "author": "ShopeeOps",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "pack": "electron-builder --dir",
+    "dist:mac": "electron-builder --mac --arm64 --x64",
+    "dist:mac:arm64": "electron-builder --mac --arm64",
+    "dist:mac:x64": "electron-builder --mac --x64",
+    "dist:win": "electron-builder --win --x64",
+    "dist:all": "electron-builder -mw"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "asia.fstack.shopeeops",
+    "productName": "ShopeeOps",
+    "copyright": "Copyright © 2026 ShopeeOps",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.business",
+      "icon": "build/icon.png",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "ShopeeOps cần quyền Camera để quét phiếu vận đơn và quay video đóng gói đơn hàng.",
+        "NSMicrophoneUsageDescription": "ShopeeOps cần quyền Microphone để ghi âm khi quay video đóng gói đơn hàng."
+      },
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "ShopeeOps ${version}",
+      "artifactName": "ShopeeOps-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ShopeeOps",
+      "artifactName": "ShopeeOps-Setup-${version}-win-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "ShopeeOps-Portable-${version}-win-${arch}.${ext}"
+    }
+  }
+}

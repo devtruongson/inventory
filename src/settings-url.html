@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cấu hình máy chủ ShopeeOps</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #ffffff;
+        color: #0f172a;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      p {
+        margin: 0 0 14px;
+        font-size: 12px;
+        color: #64748b;
+      }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-size: 13px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        outline: none;
+      }
+      input:focus {
+        border-color: #ee4d2d;
+        box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.12);
+      }
+      .error {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #be123c;
+        min-height: 16px;
+      }
+      .actions {
+        margin-top: 14px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .btn-secondary {
+        background: #f1f5f9;
+        color: #334155;
+      }
+      .btn-primary {
+        background: #ee4d2d;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Địa chỉ máy chủ ShopeeOps</h2>
+    <p>Nhập URL web ShopeeOps (mặc định: https://kho.fstack.asia)</p>
+    <input id="urlInput" type="url" placeholder="https://kho.fstack.asia" autofocus />
+    <div id="err" class="error"></div>
+    <div class="actions">
+      <button id="resetBtn" class="btn-secondary" type="button">Mặc định</button>
+      <button id="cancelBtn" class="btn-secondary" type="button">Đóng</button>
+      <button id="saveBtn" class="btn-primary" type="button">Lưu & Mở</button>
+    </div>
+
+    <script>
+      const input = document.getElementById('urlInput');
+      const err = document.getElementById('err');
+      const bridge = window.shopeeOpsDesktop;
+
+      bridge.getServerUrl().then((url) => {
+        input.value = url;
+        input.select();
+      });
+
+      const save = async () => {
+        err.textContent = '';
+        const raw = input.value.trim();
+        try {
+          const parsed = new URL(raw);
+          if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+            throw new Error('URL phải bắt đầu bằng http:// hoặc https://');
+          }
+          await bridge.setServerUrl(parsed.toString().replace(/\/+$/, ''));
+          window.close();
+        } catch {
+          err.textContent = 'URL không hợp lệ (VD: https://kho.fstack.asia)';
+        }
+      };
+
+      document.getElementById('saveBtn').addEventListener('click', save);
+      document.getElementById('cancelBtn').addEventListener('click', () => window.close());
+      document.getElementById('resetBtn').addEventListener('click', async () => {
+        await bridge.resetServerUrl();
+        window.close();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') save();
+        if (e.key === 'Escape') window.close();
+      });
+    </script>
+  </body>
+</html>
