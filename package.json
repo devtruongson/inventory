@@ -1,6 +1,6 @@
 {
   "name": "shopeeops-desktop",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "ShopeeOps Desktop App (macOS & Windows) embedding https://kho.fstack.asia",
   "author": "ShopeeOps",

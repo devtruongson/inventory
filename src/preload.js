@@ -27,8 +27,9 @@ contextBridge.exposeInMainWorld('shopeeOpsDesktop', {
   pickWatchFolder: () => ipcRenderer.invoke('desktop:pick-watch-folder'),
   openWatchFolder: () => ipcRenderer.invoke('desktop:open-watch-folder'),
 
-  // Native Notifications
+  // Native Notifications & Chat Window
   notify: (payload) => ipcRenderer.invoke('desktop:notify', payload),
+  openChatWindow: () => ipcRenderer.invoke('desktop:open-chat-window'),
 
   // Updates (GitHub Releases)
   checkForUpdates: () => ipcRenderer.invoke('desktop:check-updates', { manual: true }),

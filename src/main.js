@@ -23,7 +23,8 @@ const DEFAULT_SERVER_URL = (process.env.SHOPEEOPS_URL || 'https://kho.fstack.asi
 const GITHUB_RELEASES_API = 'https://api.github.com/repos/devtruongson/inventory/releases/latest';
 const GITHUB_RELEASES_PAGE = 'https://github.com/devtruongson/inventory/releases';
 const PARTITION = 'persist:shopeeops';
-const TRUSTED_EMBED_HOSTS = new Set(['ecommerce.fstack.asia', 'kho.fstack.asia']);
+const MATTERMOST_CHAT_URL = 'https://chat.fstack.io.vn/';
+const TRUSTED_EMBED_HOSTS = new Set(['ecommerce.fstack.asia', 'kho.fstack.asia', 'chat.fstack.io.vn']);
 const WATCH_IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 const ALLOWED_PERMISSIONS = new Set([
   'media',
@@ -52,6 +53,7 @@ const DEFAULT_CONFIG = {
 };
 
 let mainWindow = null;
+let chatWindow = null;
 let settingsWindow = null;
 let tray = null;
 let isQuitting = false;
@@ -73,6 +75,10 @@ function getConfigPath() {
 
 function getWindowStatePath() {
   return path.join(app.getPath('userData'), 'window-state.json');
+}
+
+function getChatWindowStatePath() {
+  return path.join(app.getPath('userData'), 'chat-window-state.json');
 }
 
 function readJsonSafe(filePath, fallback) {
@@ -581,7 +587,9 @@ function refreshTrayMenu() {
     { type: 'separator' },
     { label: 'Quét & Đóng đơn', click: () => navigateMainPath('/scan') },
     { label: 'Ghép Bill', click: () => navigateMainPath('/bill-merge') },
+    { label: 'Nhập hàng TQ', click: () => navigateMainPath('/import-tracking') },
     { label: 'Đơn hàng', click: () => navigateMainPath('/orders') },
+    { label: 'Chat nội bộ (Mattermost)', click: () => openChatWindow() },
     { type: 'separator' },
     {
       label: 'In nhanh không hộp thoại (Silent Print)',
@@ -813,6 +821,12 @@ function buildAppMenu() {
           accelerator: 'CmdOrCtrl+8',
           click: () => navigateMainPath('/settings'),
         },
+        { type: 'separator' },
+        {
+          label: 'Chat nội bộ (Mattermost)',
+          accelerator: 'CmdOrCtrl+9',
+          click: () => openChatWindow(),
+        },
       ],
     },
     {
@@ -861,6 +875,65 @@ function buildAppMenu() {
   ];
 
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+function openChatWindow() {
+  if (chatWindow && !chatWindow.isDestroyed()) {
+    if (chatWindow.isMinimized()) chatWindow.restore();
+    chatWindow.show();
+    chatWindow.focus();
+    return;
+  }
+
+  const saved = readJsonSafe(getChatWindowStatePath(), {});
+  const iconPath = getIconPath();
+
+  chatWindow = new BrowserWindow({
+    width: typeof saved.width === 'number' && saved.width >= 760 ? saved.width : 1180,
+    height: typeof saved.height === 'number' && saved.height >= 560 ? saved.height : 820,
+    x: typeof saved.x === 'number' ? saved.x : undefined,
+    y: typeof saved.y === 'number' ? saved.y : undefined,
+    minWidth: 760,
+    minHeight: 560,
+    title: 'ShopeeOps Chat — Mattermost',
+    backgroundColor: '#ffffff',
+    icon: fs.existsSync(iconPath) ? iconPath : undefined,
+    show: false,
+    webPreferences: {
+      partition: PARTITION,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  if (saved.isMaximized) {
+    chatWindow.maximize();
+  }
+
+  chatWindow.once('ready-to-show', () => {
+    chatWindow?.show();
+  });
+
+  chatWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+
+  chatWindow.on('close', () => {
+    if (!chatWindow || chatWindow.isDestroyed()) return;
+    const isMaximized = chatWindow.isMaximized();
+    const bounds = isMaximized ? chatWindow.getNormalBounds() : chatWindow.getBounds();
+    writeJsonSafe(getChatWindowStatePath(), { ...bounds, isMaximized });
+  });
+
+  chatWindow.on('closed', () => {
+    chatWindow = null;
+  });
+
+  chatWindow.loadURL(MATTERMOST_CHAT_URL);
 }
 
 // ---------- Main Window ----------
@@ -1015,6 +1088,11 @@ ipcMain.handle('desktop:open-watch-folder', () => {
 
 ipcMain.handle('desktop:notify', (_event, payload) => {
   showNativeNotification(payload || {});
+  return true;
+});
+
+ipcMain.handle('desktop:open-chat-window', () => {
+  openChatWindow();
   return true;
 });
 
